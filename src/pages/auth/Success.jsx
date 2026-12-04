@@ -1,8 +1,10 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 const Success = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   return (
@@ -25,10 +27,10 @@ const Success = () => {
         {/* Success Message */}
         <div className="space-y-4">
           <h2 className="text-2xl font-bold text-gray-900">
-            Password Update Successfully
+            {t("Password updated")}
           </h2>
           <p className="text-gray-600">
-            Your password has been updated successfully
+            {t("Your password has been updated successfully")}
           </p>
         </div>
 
@@ -38,7 +40,7 @@ const Success = () => {
             onClick={() => navigate("/auth/login")}
             className="w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-purple-600 hover:bg-[#E65C00] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
           >
-            Back to Login
+            {t("Back to sign in")}
           </button>
         </div>
       </div>

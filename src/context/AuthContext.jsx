@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { toast } from "../utils/toast";
 import { API_BASE_URL } from "../config/api";
 import { api, clearSession } from "../lib/http";
+import i18n from "../i18n";
 
 export const AuthContext = createContext({});
 
@@ -59,7 +60,7 @@ export const AuthProvider = ({ children }) => {
     }
     clearSession();
     setUser(null);
-    toast.success("You have been signed out.");
+    toast.success(i18n.t("You have been signed out."));
   };
 
   const can = (permission) => !!user && user.permissions?.includes(permission);

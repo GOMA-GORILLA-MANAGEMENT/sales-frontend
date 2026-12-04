@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Printer } from "lucide-react";
 import { api } from "../lib/http";
@@ -6,6 +7,7 @@ import { money, dateOnly, dateTime, label } from "../lib/format";
 import { PageHeader, Card, Stat, Table, Badge, Spinner, ErrorNote, Button, SectionTitle, useLoad } from "../components/ui/kit";
 
 const CustomerStatement = () => {
+  const { t } = useTranslation();
   const { id } = useParams();
   const { data, error, loading, reload } = useLoad(() => api.get(`/api/customers/${id}/statement`), [id]);
   if (loading) return <Spinner />;
@@ -13,20 +15,20 @@ const CustomerStatement = () => {
   const s = data;
   return (
     <div>
-      <Link to="/customers" className="inline-flex items-center gap-2 text-sm text-[#A2A1A8] hover:text-gray-700 mb-3"><ArrowLeft className="h-4 w-4" /> Back to customers</Link>
-      <PageHeader title={`Statement · ${s.customer.name}`} subtitle={`Credit limit ${money(s.customer.creditLimit)} · ${s.customer.creditDays} days to pay`}
-        actions={<Button variant="secondary" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print</Button>} />
+      <Link to="/customers" className="inline-flex items-center gap-2 text-sm text-[#A2A1A8] hover:text-gray-700 mb-3"><ArrowLeft className="h-4 w-4" /> {t("Back to customers")}</Link>
+      <PageHeader title={t("Statement · {{name}}", { name: s.customer.name })} subtitle={t("Credit limit {{amount}} · {{days}} days to pay", { amount: money(s.customer.creditLimit), days: s.customer.creditDays })}
+        actions={<Button variant="secondary" onClick={() => window.print()}><Printer className="h-4 w-4" /> {t("Print")}</Button>} />
       <div className="grid grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
-        <Stat label="Billed on credit" value={money(s.totalBilled)} />
-        <Stat label="Paid" value={money(s.totalPaid)} tone="green" />
-        <Stat label="Discounts, write-offs" value={money(s.totalAdjusted)} />
-        <Stat label="Owes now" value={money(s.outstanding)} tone={s.outstanding > 0 ? "red" : "green"} />
-        <Stat label="Overdue" value={money(s.overdue)} tone={s.overdue > 0 ? "red" : undefined} />
+        <Stat label={t("Billed on credit")} value={money(s.totalBilled)} />
+        <Stat label={t("Paid")} value={money(s.totalPaid)} tone="green" />
+        <Stat label={t("Discounts, write-offs")} value={money(s.totalAdjusted)} />
+        <Stat label={t("Owes now")} value={money(s.outstanding)} tone={s.outstanding > 0 ? "red" : "green"} />
+        <Stat label={t("Overdue")} value={money(s.overdue)} tone={s.overdue > 0 ? "red" : undefined} />
       </div>
       <div className="space-y-6">
         <Card>
-          <SectionTitle>Debts</SectionTitle>
-          <Table headers={["Order", "Outlet", "Due", { text: "Original", right: true }, { text: "Paid", right: true }, { text: "Owed", right: true }, "Status"]} className="border-0">
+          <SectionTitle>{t("Debts")}</SectionTitle>
+          <Table headers={[t("Order"), t("Outlet"), t("Due"), { text: t("Original"), right: true }, { text: t("Paid"), right: true }, { text: t("Owed"), right: true }, t("Status")]} className="border-0">
             {s.debts.map((d) => (
               <tr key={d.id}>
                 <td className="px-4 py-3"><Link to={`/debts/${d.id}`} className="text-[#FF6F00] hover:underline">{d.orderCode || `#${d.id}`}</Link></td>
@@ -41,8 +43,8 @@ const CustomerStatement = () => {
           </Table>
         </Card>
         <Card>
-          <SectionTitle>Payments</SectionTitle>
-          <Table headers={["Receipt", "When", "Method", { text: "Amount", right: true }]} className="border-0">
+          <SectionTitle>{t("Payments")}</SectionTitle>
+          <Table headers={[t("Receipt"), t("When"), t("Method"), { text: t("Amount"), right: true }]} className="border-0">
             {s.payments.map((p) => (
               <tr key={p.id} className={p.kind === "REVERSAL" ? "text-gray-400" : ""}>
                 <td className="px-4 py-3">{p.receiptNumber}</td>

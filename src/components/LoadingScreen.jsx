@@ -1,4 +1,5 @@
 import React from "react";
+import i18n from "../i18n";
 
 const LoadingScreen = () => {
   return (
@@ -37,7 +38,7 @@ const LoadingScreen = () => {
 
         {/* Brand name */}
         <h1 style={styles.brandName}>SALES</h1>
-        <p style={styles.tagline}>Management Platform</p>
+        <p style={styles.tagline}>{i18n.t("Management platform")}</p>
 
         {/* Loading bar */}
         <div style={styles.loaderContainer}>
@@ -47,7 +48,7 @@ const LoadingScreen = () => {
         </div>
 
         {/* Loading text */}
-        <p style={styles.loadingText}>Preparing your workspace</p>
+        <p style={styles.loadingText}>{i18n.t("Preparing your workspace")}</p>
       </div>
 
       <style>{`

@@ -3,8 +3,12 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import { API_BASE_URL } from "../../config/api";
+import { useTranslation } from "react-i18next";
+import { currentLanguage } from "../../i18n";
+import LanguageSwitcher from "../../components/LanguageSwitcher";
 
 const ResetPassword = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
@@ -35,18 +39,18 @@ const ResetPassword = () => {
     e.preventDefault();
 
     if (!resetToken) {
-      toast.error("Missing reset token. Please restart the reset process.");
+      toast.error(t("Missing reset token. Please restart the reset process."));
       navigate("/auth/forgot-password");
       return;
     }
 
     if (formData.password !== formData.confirmPassword) {
-      toast.error("Passwords do not match");
+      toast.error(t("Passwords do not match"));
       return;
     }
 
     if (formData.password.length < 8) {
-      toast.error("Password must be at least 8 characters");
+      toast.error(t("Password must be at least 8 characters"));
       return;
     }
 
@@ -59,6 +63,7 @@ const ResetPassword = () => {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            "Accept-Language": currentLanguage(),
           },
           body: JSON.stringify({
             token: resetToken, // Use 'token' instead of 'resetToken' for backend compatibility
@@ -68,10 +73,10 @@ const ResetPassword = () => {
       );
 
       if (response.ok) {
-        toast.success("Password reset successfully!");
+        toast.success(t("Password reset successfully!"));
         navigate("/auth/success");
       } else {
-        let errorMessage = "Failed to reset password";
+        let errorMessage = t("Failed to reset password");
         try {
           const error = await response.json();
           errorMessage = error.message || error.error || errorMessage;
@@ -83,7 +88,7 @@ const ResetPassword = () => {
       }
     } catch (error) {
       console.error("Reset password error:", error);
-      toast.error("Network error. Please try again.");
+      toast.error(t("Network error. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -93,20 +98,21 @@ const ResetPassword = () => {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         {/* Back Button */}
-        <div>
+        <div className="flex items-center justify-between">
           <button
             onClick={() => navigate(-1)}
             className="flex items-center text-gray-600 hover:text-gray-900 transition-colors"
           >
             <ArrowLeft className="h-5 w-5 mr-2" />
-            Back
+            {t("Back")}
           </button>
+          <LanguageSwitcher />
         </div>
 
         {/* Header */}
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Reset Password</h2>
-          <p className="mt-2 text-gray-600">Enter your new password below</p>
+          <h2 className="text-2xl font-bold text-gray-900">{t("Reset password")}</h2>
+          <p className="mt-2 text-gray-600">{t("Enter your new password below")}</p>
         </div>
 
         {/* Form */}
@@ -120,7 +126,7 @@ const ResetPassword = () => {
               required
               autoComplete="new-password"
               className="appearance-none relative block w-full px-3 py-3 pr-10 border border-purple-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm"
-              placeholder="New Password"
+              placeholder={t("New password")}
               value={formData.password}
               onChange={handleInputChange}
             />
@@ -146,7 +152,7 @@ const ResetPassword = () => {
               required
               autoComplete="new-password"
               className="appearance-none relative block w-full px-3 py-3 pr-10 border border-purple-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm"
-              placeholder="Confirm New Password"
+              placeholder={t("Confirm new password")}
               value={formData.confirmPassword}
               onChange={handleInputChange}
             />
@@ -170,7 +176,7 @@ const ResetPassword = () => {
               disabled={loading}
               className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-purple-600 hover:bg-[#E65C00] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? "Resetting Password..." : "Reset Password"}
+              {loading ? t("Resetting password...") : t("Reset password")}
             </button>
           </div>
         </form>

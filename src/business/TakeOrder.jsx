@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Minus, Plus, Search, Trash2 } from "lucide-react";
 import { api } from "../lib/http";
@@ -8,6 +9,7 @@ import { useAuth } from "../context/AuthContext";
 import { PageHeader, Card, Button, Field, Input, Select, Spinner, ErrorNote, Empty, Badge, Combobox, useLoad } from "../components/ui/kit";
 
 const TakeOrder = () => {
+  const { t } = useTranslation();
   const { user, can } = useAuth();
   const navigate = useNavigate();
   const outlets = user.outlets || [];
@@ -64,7 +66,7 @@ const TakeOrder = () => {
 
   const send = async () => {
     if (method === "CREDIT" && !hasCustomer) {
-      toast.error("Enter the customer's name or phone for a credit order.");
+      toast.error(t("Enter the customer's name or phone for a credit order."));
       return;
     }
     setBusy(true);
@@ -81,7 +83,7 @@ const TakeOrder = () => {
         lines: cart.map((l) => ({ variantId: l.variantId, unit: l.unit, quantity: l.quantity })),
       });
       toast.success(
-        order.status === "APPROVED" ? `${order.code} sent and ready to serve.` : `${order.code} sent. Waiting for a manager to approve.`
+        order.status === "APPROVED" ? t("{{code}} sent and ready to serve.", { code: order.code }) : t("{{code}} sent. Waiting for a manager to approve.", { code: order.code })
       );
       setCart([]);
       setTable("");
@@ -98,17 +100,17 @@ const TakeOrder = () => {
 
   if (loading) return <Spinner />;
   if (error) return <ErrorNote error={error} onRetry={reload} />;
-  if (outlets.length === 0) return <Empty title="You are not assigned to an outlet yet" hint="Ask the owner or a manager to assign you." />;
+  if (outlets.length === 0) return <Empty title={t("You are not assigned to an outlet yet")} hint={t("Ask the owner or a manager to assign you.")} />;
 
   return (
     <div>
-      <PageHeader title="Take order" subtitle="Tap items to build the order, then send it." />
+      <PageHeader title={t("Take order")} subtitle={t("Tap items to build the order, then send it.")} />
       <div className="grid xl:grid-cols-[1fr_380px] gap-6 items-start">
         <div>
           <div className="flex flex-wrap gap-3 mb-4">
             <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <Input className="!pl-9" placeholder="Search the menu" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <Input className="!pl-9" placeholder={t("Search the menu")} value={query} onChange={(e) => setQuery(e.target.value)} />
             </div>
           </div>
           <div className="flex flex-wrap gap-2 mb-4">
@@ -120,12 +122,12 @@ const TakeOrder = () => {
                   category === c ? "border-[#FF6F00] bg-orange-50 text-[#FF6F00]" : "border-gray-300 text-gray-600 hover:border-[#FF6F00]"
                 }`}
               >
-                {c}
+                {c === "All" ? t("All") : c}
               </button>
             ))}
           </div>
           {items.length === 0 ? (
-            <Empty title="Nothing on the menu matches" hint="The owner adds menu items under Menu." />
+            <Empty title={t("Nothing on the menu matches")} hint={t("The owner adds menu items under Menu.")} />
           ) : (
             <div className="grid sm:grid-cols-2 2xl:grid-cols-3 gap-3">
               {items.map((p) => (
@@ -139,14 +141,14 @@ const TakeOrder = () => {
                           onClick={() => add(p, v, "BASE")}
                           className="flex-1 min-w-[120px] flex items-center justify-between rounded-[10px] border border-gray-200 px-3 py-2 text-sm hover:border-[#FF6F00] hover:bg-orange-50 transition-colors"
                         >
-                          <span>{p.hasSizes ? v.label : "Add"}</span>
+                          <span>{p.hasSizes ? v.label : t("Add")}</span>
                           <span className="font-semibold text-[#FF6F00]">{money(v.sellPrice)}</span>
                         </button>
                         {v.packUnitName && v.unitsPerPack && (
                           <button
                             onClick={() => add(p, v, "PACK")}
                             className="rounded-[10px] border border-gray-200 px-2.5 py-2 text-xs text-gray-600 hover:border-[#FF6F00] hover:text-[#FF6F00]"
-                            title={`${v.unitsPerPack} ${v.baseUnitName}s`}
+                            title={`${v.unitsPerPack} × ${v.baseUnitName}`}
                           >
                             + {v.packUnitName}
                           </button>
@@ -161,60 +163,60 @@ const TakeOrder = () => {
         </div>
 
         <Card id="current-order" className="xl:sticky xl:top-0 space-y-4 scroll-mt-4">
-          <h2 className="font-semibold text-gray-900">Current order</h2>
+          <h2 className="font-semibold text-gray-900">{t("Current order")}</h2>
           {outlets.length > 1 && (
-            <Field label="Outlet">
+            <Field label={t("Outlet")}>
               <Select value={outletId} onChange={(e) => setOutletId(e.target.value)}>
                 {outlets.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
               </Select>
             </Field>
           )}
-          {selectedOutlet?.status === "PAUSED" && <Badge tone="amber">This outlet is paused and is not taking orders</Badge>}
+          {selectedOutlet?.status === "PAUSED" && <Badge tone="amber">{t("This outlet is paused and is not taking orders")}</Badge>}
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Table / note"><Input value={table} onChange={(e) => setTable(e.target.value)} placeholder="Table 4" /></Field>
-            <Field label="Payment method">
+            <Field label={t("Table / note")}><Input value={table} onChange={(e) => setTable(e.target.value)} placeholder={t("Table 4")} /></Field>
+            <Field label={t("Payment method")}>
               <Select value={method} onChange={(e) => setMethod(e.target.value)}>
                 {METHODS.map((m) => <option key={m.value} value={m.value}>{m.text}</option>)}
               </Select>
             </Field>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Customer name (optional)">
-              <Combobox value={customerName} onChange={pickName} placeholder="Type a name"
+            <Field label={t("Customer name (optional)")}>
+              <Combobox value={customerName} onChange={pickName} placeholder={t("Type a name")}
                 options={(data?.customers || []).map((c) => ({ value: c.name, hint: c.phone || undefined }))} />
             </Field>
-            <Field label="Phone (optional)">
+            <Field label={t("Phone (optional)")}>
               <Input value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="07..." inputMode="tel" />
             </Field>
           </div>
           {hasCustomer && (
             <p className="text-xs text-[#A2A1A8] -mt-2">
-              {known ? `Existing customer: ${known.name}` : "New customer: they are added when you send the order."}
+              {known ? t("Existing customer: {{name}}", { name: known.name }) : t("New customer: they are added when you send the order.")}
             </p>
           )}
 
           <div className="border-t border-gray-100 pt-3 space-y-2">
-            {cart.length === 0 && <p className="text-sm text-[#A2A1A8] py-4 text-center">Tap an item to add it.</p>}
+            {cart.length === 0 && <p className="text-sm text-[#A2A1A8] py-4 text-center">{t("Tap an item to add it.")}</p>}
             {cart.map((l) => (
               <div key={l.key} className="flex items-center gap-2">
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-gray-900 truncate">{l.name}</p>
                   <p className="text-xs text-[#A2A1A8]">{money(l.price)} each</p>
                 </div>
-                <button onClick={() => change(l.key, -1)} className="p-1.5 rounded-full border border-gray-300 hover:border-[#FF6F00]" aria-label="Less"><Minus className="h-3.5 w-3.5" /></button>
+                <button onClick={() => change(l.key, -1)} className="p-1.5 rounded-full border border-gray-300 hover:border-[#FF6F00]" aria-label={t("Less")}><Minus className="h-3.5 w-3.5" /></button>
                 <span className="w-6 text-center text-sm font-medium">{l.quantity}</span>
-                <button onClick={() => change(l.key, 1)} className="p-1.5 rounded-full border border-gray-300 hover:border-[#FF6F00]" aria-label="More"><Plus className="h-3.5 w-3.5" /></button>
-                <button onClick={() => change(l.key, -l.quantity)} className="p-1.5 text-gray-400 hover:text-red-600" aria-label="Remove"><Trash2 className="h-4 w-4" /></button>
+                <button onClick={() => change(l.key, 1)} className="p-1.5 rounded-full border border-gray-300 hover:border-[#FF6F00]" aria-label={t("More")}><Plus className="h-3.5 w-3.5" /></button>
+                <button onClick={() => change(l.key, -l.quantity)} className="p-1.5 text-gray-400 hover:text-red-600" aria-label={t("Remove")}><Trash2 className="h-4 w-4" /></button>
               </div>
             ))}
           </div>
 
           <div className="flex items-center justify-between border-t border-gray-100 pt-3">
-            <span className="text-gray-600">Total</span>
+            <span className="text-gray-600">{t("Total")}</span>
             <span className="text-xl font-bold text-gray-900">{money(total)}</span>
           </div>
           <Button className="w-full" loading={busy} disabled={cart.length === 0 || !outletId || selectedOutlet?.status === "PAUSED"} onClick={send}>
-            Send order
+            {t("Send order")}
           </Button>
         </Card>
       </div>
@@ -223,7 +225,7 @@ const TakeOrder = () => {
           <div className="h-20 xl:hidden" />
           <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(0,0,0,0.06)] xl:hidden">
             <button onClick={showCart} className="flex w-full items-center justify-between rounded-[12px] bg-[#FF6F00] px-4 py-3 text-white font-medium">
-              <span>{cartCount} item{cartCount > 1 ? "s" : ""} · review order</span>
+              <span>{t("{{count}} item(s) · review order", { count: cartCount })}</span>
               <span>{money(total)}</span>
             </button>
           </div>

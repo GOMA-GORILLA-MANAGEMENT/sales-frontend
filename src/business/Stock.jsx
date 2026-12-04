@@ -1,15 +1,18 @@
 import React, { useState, useEffect } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { api } from "../lib/http";
 import { toast } from "../utils/toast";
-import { money, number, dateTime, label, daysAgo, today } from "../lib/format";
+import { money, number, dateTime, label, daysAgo, today, CURRENCY } from "../lib/format";
 import { useAuth } from "../context/AuthContext";
 import {
-  PageHeader, Card, Button, Badge, Tabs, Table, Spinner, ErrorNote, Empty, Modal, Field, Input, Select, Textarea, Toggle, useLoad,
+  PageHeader, Card, Button, Badge, Tabs, Table, Spinner, ErrorNote, Empty, Modal, Field, Input, Select, Textarea, Toggle, Combobox, useLoad,
 } from "../components/ui/kit";
+import i18n, { t_ } from "../i18n";
 import OutletFilter from "./OutletFilter";
 import VariantPicker, { findVariant } from "./VariantPicker";
 
 const Stock = () => {
+  const { t } = useTranslation();
   const { can } = useAuth();
   const [tab, setTab] = useState("levels");
   const [outletId, setOutletId] = useState(null);
@@ -32,29 +35,29 @@ const Stock = () => {
   return (
     <div>
       <PageHeader
-        title="Stock"
-        subtitle="Counted in bottles (the smallest unit), entered in crates or however it arrives."
+        title={t("Stock")}
+        subtitle={t("Counted in bottles (the smallest unit), entered in crates or however it arrives.")}
         actions={
           <>
             <OutletFilter value={outletId} onChange={setOutletId} />
-            {can("stock:receive") && <Button onClick={() => setDialog("receive")}>Receive stock</Button>}
-            {can("stock:transfer") && <Button variant="secondary" onClick={() => setDialog("transfer")}>Move between outlets</Button>}
-            {can("stock:adjust") && <Button variant="secondary" onClick={() => setDialog("adjust")}>Breakage, waste or count</Button>}
+            {can("stock:receive") && <Button onClick={() => setDialog("receive")}>{t("Receive stock")}</Button>}
+            {can("stock:transfer") && <Button variant="secondary" onClick={() => setDialog("transfer")}>{t("Move between outlets")}</Button>}
+            {can("stock:adjust") && <Button variant="secondary" onClick={() => setDialog("adjust")}>{t("Breakage, waste or count")}</Button>}
           </>
         }
       />
-      <Tabs tabs={[{ value: "levels", text: "Stock levels" }, { value: "movements", text: "Movements" }]} value={tab} onChange={setTab} />
+      <Tabs tabs={[{ value: "levels", text: t("Stock levels") }, { value: "movements", text: t("Movements") }]} value={tab} onChange={setTab} />
 
       {tab === "levels" && (
         <>
-          <div className="mb-4"><Toggle checked={lowOnly} onChange={setLowOnly} label="Show only items running low" /></div>
+          <div className="mb-4"><Toggle checked={lowOnly} onChange={setLowOnly} label={t("Show only items running low")} /></div>
           {levels.error && <ErrorNote error={levels.error} onRetry={levels.reload} />}
           {levels.loading && !levels.data ? (
             <Spinner />
           ) : levels.data && levels.data.length === 0 ? (
-            <Empty title={lowOnly ? "Nothing is running low" : "No stock recorded yet"} hint={can("stock:receive") ? "Use Receive stock when a delivery arrives." : undefined} />
+            <Empty title={lowOnly ? t("Nothing is running low") : t("No stock recorded yet")} hint={can("stock:receive") ? t("Use Receive stock when a delivery arrives.") : undefined} />
           ) : levels.data ? (
-            <Table headers={["Outlet", "Item", "In stock", { text: "Smallest units", right: true }, { text: "Unit cost", right: true }, { text: "Value", right: true }, ""]}>
+            <Table headers={[t("Outlet"), t("Item"), t("In stock"), { text: t("Smallest units"), right: true }, { text: t("Unit cost"), right: true }, { text: t("Value"), right: true }, ""]}>
               {levels.data.map((s) => (
                 <tr key={`${s.outletId}-${s.variantId}`}>
                   <td className="px-4 py-3 text-gray-600">{s.outletName}</td>
@@ -63,7 +66,7 @@ const Stock = () => {
                   <td className="px-4 py-3 text-right">{number(s.quantity)}</td>
                   <td className="px-4 py-3 text-right">{money(s.avgUnitCost)}</td>
                   <td className="px-4 py-3 text-right">{money(s.value)}</td>
-                  <td className="px-4 py-3">{s.low && <Badge tone="red">Low stock</Badge>}</td>
+                  <td className="px-4 py-3">{s.low && <Badge tone="red">{t("Low stock")}</Badge>}</td>
                 </tr>
               ))}
             </Table>
@@ -81,9 +84,9 @@ const Stock = () => {
           {moves.loading && !moves.data ? (
             <Spinner />
           ) : moves.data && moves.data.length === 0 ? (
-            <Empty title="No stock movements in this period" />
+            <Empty title={t("No stock movements in this period")} />
           ) : moves.data ? (
-            <Table headers={["When", "Outlet", "Item", "Type", "You entered", { text: "Change", right: true }, { text: "Balance", right: true }, "Reason / ref", "By"]}>
+            <Table headers={[t("When"), t("Outlet"), t("Item"), t("Type"), t("You entered"), { text: t("Change"), right: true }, { text: t("Balance"), right: true }, t("Reason / ref"), t("By")]}>
               {moves.data.map((m) => (
                 <tr key={m.id}>
                   <td className="px-4 py-3 whitespace-nowrap text-gray-500">{dateTime(m.at)}</td>
@@ -91,7 +94,7 @@ const Stock = () => {
                   <td className="px-4 py-3">{m.itemName}</td>
                   <td className="px-4 py-3"><Badge tone={m.baseQuantity > 0 ? "green" : "amber"}>{label(m.type)}</Badge></td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    {m.enteredQuantity} {m.enteredUnit === "PACK" ? `pack (${m.unitsPerPackUsed} each)` : "unit"}
+                    {m.enteredUnit === "PACK" ? t("{{count}} pack(s) of {{each}}", { count: m.enteredQuantity, each: m.unitsPerPackUsed }) : t("{{count}} unit(s)", { count: m.enteredQuantity })}
                   </td>
                   <td className="px-4 py-3 text-right">{m.baseQuantity > 0 ? "+" : ""}{number(m.baseQuantity)}</td>
                   <td className="px-4 py-3 text-right">{number(m.balanceAfter)}</td>
@@ -124,35 +127,39 @@ const useSingleOutlet = (outlets, value, setValue) => {
   }, [outlets, value, setValue]);
 };
 
-const UnitFields = ({ variant, unit, setUnit, qty, setQty, qtyLabel = "How many?", override, setOverride }) => (
+const UnitFields = ({ variant, unit, setUnit, qty, setQty, qtyLabel, override, setOverride }) => {
+  const { t } = useTranslation();
+  return (
   <>
     <div className="grid grid-cols-2 gap-3">
-      <Field label={qtyLabel}>
+      <Field label={qtyLabel ?? t("How many?")}>
         <Input type="number" min="0" value={qty} onChange={(e) => setQty(e.target.value)} />
       </Field>
-      <Field label="Counted in">
+      <Field label={t("Counted in")}>
         <Select value={unit} onChange={(e) => setUnit(e.target.value)}>
-          <option value="BASE">{variant ? `${variant.baseUnitName}s` : "units"}</option>
-          {variant?.packUnitName && <option value="PACK">{variant.packUnitName}s</option>}
+          <option value="BASE">{variant ? variant.baseUnitName : t("units")}</option>
+          {variant?.packUnitName && <option value="PACK">{variant.packUnitName}</option>}
         </Select>
       </Field>
     </div>
     {unit === "PACK" && setOverride && (
       <Field
-        label={`${variant?.baseUnitName || "Unit"}s in this ${variant?.packUnitName || "pack"}`}
-        hint={`Normally ${variant?.unitsPerPack}. If this delivery came in a different size (for example 20), change the number here.`}
+        label={t("How many {{unit}} in this {{pack}}?", { unit: variant?.baseUnitName || t("units"), pack: variant?.packUnitName || t("pack") })}
+        hint={t("Normally {{count}}. If this delivery came in a different size (for example 20), change the number here.", { count: variant?.unitsPerPack })}
       >
         <Input type="number" min="2" value={override} onChange={(e) => setOverride(e.target.value)} placeholder={String(variant?.unitsPerPack || "")} />
       </Field>
     )}
   </>
-);
+  );
+};
 
-const DRINK = /drink|beer|soda|juice|water|wine|spirit|whisk|liquor|beverage|soft|fanta|coke/i;
+const DRINK = /drink|beer|soda|juice|water|wine|spirit|whisk|liquor|beverage|soft|fanta|coke|boisson|bi[eè]re|jus|eau|vin|liqueur|alcool|ibinyobwa|inzoga|byeri|amazi|umutobe/i;
 const blankRow = (label = "") => ({ label, price: "", crate: true, perCrate: "24", qty: "", cost: "" });
 
 /** Type the item's name. Known items are picked from suggestions; a new name opens the details for a new item. */
 const ReceiveDialog = ({ menu, onClose, onDone, defaultOutlet }) => {
+  const { t } = useTranslation();
   const { can } = useAuth();
   const outlets = useOutletList();
   const [outletId, setOutletId] = useState(defaultOutlet || "");
@@ -167,7 +174,7 @@ const ReceiveDialog = ({ menu, onClose, onDone, defaultOutlet }) => {
   // details for an item that does not exist yet
   const [category, setCategory] = useState("");
   const [hasSizes, setHasSizes] = useState(false);
-  const [unitName, setUnitName] = useState("bottle");
+  const [unitName, setUnitName] = useState(() => i18n.t("bottle"));
   const [rows, setRows] = useState([blankRow("Standard")]);
   const [busy, setBusy] = useState(false);
 
@@ -195,12 +202,12 @@ const ReceiveDialog = ({ menu, onClose, onDone, defaultOutlet }) => {
     setCategory(value);
     const drink = DRINK.test(value);
     setRows((rs) => rs.map((r) => ({ ...r, crate: drink ? true : r.crate })));
-    if (!drink && value) setUnitName((u) => (u === "bottle" ? "piece" : u));
-    if (drink) setUnitName("bottle");
+    if (!drink && value) setUnitName((u) => (u === t("bottle") ? t("piece") : u));
+    if (drink) setUnitName(t("bottle"));
   };
   const changeSizes = (on) => {
     setHasSizes(on);
-    setRows(on ? [blankRow("Small"), blankRow("Large")] : [blankRow("Standard")]);
+    setRows(on ? [blankRow(t("Small")), blankRow(t("Large"))] : [blankRow("Standard")]);
   };
   const setRow = (i, patch) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
@@ -221,8 +228,8 @@ const ReceiveDialog = ({ menu, onClose, onDone, defaultOutlet }) => {
         const created = await api.post("/api/menu", {
           name: typed, category: category || null, hasSizes, active: true,
           variants: rows.map((r) => ({
-            label: hasSizes ? r.label : "Standard", sellPrice: Number(r.price), baseUnitName: unitName || "piece",
-            packUnitName: r.crate ? "crate" : null, unitsPerPack: r.crate ? Number(r.perCrate) : null, tracked: true,
+            label: hasSizes ? r.label : "Standard", sellPrice: Number(r.price), baseUnitName: unitName || t("piece"),
+            packUnitName: r.crate ? t("crate") : null, unitsPerPack: r.crate ? Number(r.perCrate) : null, tracked: true,
             lowStockThreshold: r.crate ? Number(r.perCrate) : 5, active: true,
           })),
         });
@@ -233,14 +240,14 @@ const ReceiveDialog = ({ menu, onClose, onDone, defaultOutlet }) => {
             unit: rows[i].crate ? "PACK" : "BASE", purchasePrice: rows[i].cost === "" ? null : Number(rows[i].cost), note: note || null,
           });
         }
-        toast.success(`${typed} added to the menu and stock received.`);
+        toast.success(t("{{name}} added to the menu and stock received.", { name: typed }));
       } else {
         await api.post("/api/stock/receive", {
           outletId: Number(outletId), variantId, quantity: Number(qty), unit: effectiveUnit,
           unitsPerPackOverride: effectiveUnit === "PACK" && override ? Number(override) : null,
           purchasePrice: price === "" ? null : Number(price), note: note || null,
         });
-        toast.success("Stock received.");
+        toast.success(t("Stock received."));
       }
       onDone();
     } catch (e) {
@@ -251,20 +258,20 @@ const ReceiveDialog = ({ menu, onClose, onDone, defaultOutlet }) => {
   };
 
   return (
-    <Modal open wide title="Receive stock" onClose={onClose}
-      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={busy} disabled={!valid} onClick={submit}>{isNew ? "Create item and add stock" : "Add to stock"}</Button></>}>
-      <Field label="Outlet">
+    <Modal open wide title={t("Receive stock")} onClose={onClose}
+      footer={<><Button variant="secondary" onClick={onClose}>{t("Cancel")}</Button><Button loading={busy} disabled={!valid} onClick={submit}>{isNew ? t("Create item and add stock") : t("Add to stock")}</Button></>}>
+      <Field label={t("Outlet")}>
         <Select value={outletId} onChange={(e) => setOutletId(e.target.value)}>
-          <option value="">Choose an outlet</option>
+          <option value="">{t("Choose an outlet")}</option>
           {outlets.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
         </Select>
       </Field>
-      <Field label="Item name" hint="Start typing. Pick an item you already have, or type a new name to add it.">
-        <Combobox value={text} onChange={pick} options={(menu || []).map((p) => p.name)} placeholder="For example Fanta, Primus, Mineral water" autoFocus />
+      <Field label={t("Item name")} hint={t("Start typing. Pick an item you already have, or type a new name to add it.")}>
+        <Combobox value={text} onChange={pick} options={(menu || []).map((p) => p.name)} placeholder={t("For example Fanta, Primus, Mineral water")} autoFocus />
       </Field>
 
       {product && sizes.length > 1 && (
-        <Field label="Size">
+        <Field label={t("Size")}>
           <Select value={variantId ?? ""} onChange={(e) => pickSize(Number(e.target.value))}>
             {sizes.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </Select>
@@ -276,56 +283,67 @@ const ReceiveDialog = ({ menu, onClose, onDone, defaultOutlet }) => {
           <UnitFields variant={v} unit={effectiveUnit} setUnit={setUnit} qty={qty} setQty={setQty} override={override} setOverride={setOverride} />
           {effectiveUnit === "PACK" && Number(qty) > 0 && (
             <p className="text-sm text-gray-600 bg-gray-50 rounded-[10px] px-3 py-2">
-              {qty} {v.packUnitName}(s) × {perPack} = <strong>{number(converted)} {v.baseUnitName}s</strong> will be added.
+              <Trans
+                i18nKey="{{qty}} {{pack}} × {{perPack}} = <b>{{total}} {{unit}}</b> will be added."
+                values={{ qty, pack: v.packUnitName, perPack, total: number(converted), unit: v.baseUnitName }}
+                components={{ b: <strong /> }}
+              />
             </p>
           )}
-          <Field label={`Price paid per ${effectiveUnit === "PACK" ? v.packUnitName : v.baseUnitName} (optional)`} hint="Used to work out the cost of what you sell.">
+          <Field label={t("Price paid per {{unit}} (optional)", { unit: effectiveUnit === "PACK" ? v.packUnitName : v.baseUnitName })} hint={t("Used to work out the cost of what you sell.")}>
             <Input type="number" min="0" value={price} onChange={(e) => setPrice(e.target.value)} />
           </Field>
         </>
       )}
 
-      {isNew && !canCreate && <p className="text-sm text-red-600">You cannot add new items. Pick one that is already on the menu.</p>}
+      {isNew && !canCreate && <p className="text-sm text-red-600">{t("You cannot add new items. Pick one that is already on the menu.")}</p>}
       {isNew && canCreate && (
         <div className="rounded-[10px] border border-orange-200 bg-orange-50/50 p-4 space-y-4">
-          <p className="text-sm text-gray-700"><strong>“{typed}” is new.</strong> Fill in its details and it is added to the menu with this stock.</p>
+          <p className="text-sm text-gray-700"><strong>{t("“{{name}}” is new.", { name: typed })}</strong> {t("Fill in its details and it is added to the menu with this stock.")}</p>
           <div className="grid sm:grid-cols-2 gap-3">
-            <Field label="Category" hint="Drinks default to 24 bottles in a crate.">
-              <Combobox value={category} onChange={changeCategory} options={["Soft drinks", "Beer", "Wine", "Spirits", "Water and juice", "Food", "Other"]} placeholder="Soft drinks" />
+            <Field label={t("Category")} hint={t("Drinks default to 24 bottles in a crate.")}>
+              <Combobox value={category} onChange={changeCategory} options={[t("Soft drinks"), t("Beer"), t("Wine"), t("Spirits"), t("Water and juice"), t("Food"), t("Other")]} placeholder={t("Soft drinks")} />
             </Field>
-            <Field label="Smallest unit"><Input value={unitName} onChange={(e) => setUnitName(e.target.value)} placeholder="bottle" /></Field>
+            <Field label={t("Smallest unit")}><Input value={unitName} onChange={(e) => setUnitName(e.target.value)} placeholder={t("bottle")} /></Field>
           </div>
-          <Toggle checked={hasSizes} onChange={changeSizes} label="Does it come in different sizes?" hint="For example small and large. Each size has its own price and stock." />
+          <Toggle checked={hasSizes} onChange={changeSizes} label={t("Does it come in different sizes?")} hint={t("For example small and large. Each size has its own price and stock.")} />
           {rows.map((r, i) => (
             <div key={i} className="rounded-[10px] bg-white border border-gray-200 p-3 space-y-3">
-              {hasSizes && <Field label="Size name"><Input value={r.label} onChange={(e) => setRow(i, { label: e.target.value })} /></Field>}
+              {hasSizes && <Field label={t("Size name")}><Input value={r.label} onChange={(e) => setRow(i, { label: e.target.value })} /></Field>}
               <div className="grid sm:grid-cols-2 gap-3">
-                <Field label="Selling price (RWF)"><Input type="number" min="0" value={r.price} onChange={(e) => setRow(i, { price: e.target.value })} /></Field>
-                <Field label={`${r.crate ? "Crates" : unitName + "s"} received`}><Input type="number" min="0" value={r.qty} onChange={(e) => setRow(i, { qty: e.target.value })} /></Field>
+                <Field label={t("Selling price ({{currency}})", { currency: CURRENCY })}><Input type="number" min="0" value={r.price} onChange={(e) => setRow(i, { price: e.target.value })} /></Field>
+                <Field label={r.crate ? t("Crates received") : t("{{unit}} received", { unit: unitName || t("units") })}><Input type="number" min="0" value={r.qty} onChange={(e) => setRow(i, { qty: e.target.value })} /></Field>
               </div>
-              <Toggle checked={r.crate} onChange={(x) => setRow(i, { crate: x })} label="It arrives in crates (or boxes)" />
+              <Toggle checked={r.crate} onChange={(x) => setRow(i, { crate: x })} label={t("It arrives in crates (or boxes)")} />
               {r.crate && (
                 <div className="grid sm:grid-cols-2 gap-3">
-                  <Field label={`${unitName || "Unit"}s in one crate`}><Input type="number" min="2" value={r.perCrate} onChange={(e) => setRow(i, { perCrate: e.target.value })} /></Field>
-                  <Field label="Price paid per crate (optional)"><Input type="number" min="0" value={r.cost} onChange={(e) => setRow(i, { cost: e.target.value })} /></Field>
+                  <Field label={t("How many {{unit}} in one crate?", { unit: unitName || t("units") })}><Input type="number" min="2" value={r.perCrate} onChange={(e) => setRow(i, { perCrate: e.target.value })} /></Field>
+                  <Field label={t("Price paid per crate (optional)")}><Input type="number" min="0" value={r.cost} onChange={(e) => setRow(i, { cost: e.target.value })} /></Field>
                 </div>
               )}
               {!r.crate && (
-                <Field label={`Price paid per ${unitName || "unit"} (optional)`}><Input type="number" min="0" value={r.cost} onChange={(e) => setRow(i, { cost: e.target.value })} /></Field>
+                <Field label={t("Price paid per {{unit}} (optional)", { unit: unitName || t("unit") })}><Input type="number" min="0" value={r.cost} onChange={(e) => setRow(i, { cost: e.target.value })} /></Field>
               )}
               {r.crate && Number(r.qty) > 0 && Number(r.perCrate) >= 2 && (
-                <p className="text-xs text-gray-600">{r.qty} × {r.perCrate} = <strong>{number(Number(r.qty) * Number(r.perCrate))} {unitName}s</strong> go into stock.</p>
+                <p className="text-xs text-gray-600">
+                  <Trans
+                    i18nKey="{{qty}} × {{perCrate}} = <b>{{total}} {{unit}}</b> go into stock."
+                    values={{ qty: r.qty, perCrate: r.perCrate, total: number(Number(r.qty) * Number(r.perCrate)), unit: unitName }}
+                    components={{ b: <strong /> }}
+                  />
+                </p>
               )}
             </div>
           ))}
         </div>
       )}
-      {(product || isNew) && <Field label="Note (optional)"><Input value={note} onChange={(e) => setNote(e.target.value)} /></Field>}
+      {(product || isNew) && <Field label={t("Note (optional)")}><Input value={note} onChange={(e) => setNote(e.target.value)} /></Field>}
     </Modal>
   );
 };
 
 const TransferDialog = ({ menu, onClose, onDone, defaultOutlet }) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const mine = user.outlets || [];
   const { data: everyOutlet } = useLoad(() => api.get("/api/outlets/transfer-targets"));
@@ -347,7 +365,7 @@ const TransferDialog = ({ menu, onClose, onDone, defaultOutlet }) => {
       await api.post("/api/stock/transfer", {
         fromOutletId: Number(fromId), toOutletId: Number(toId), variantId, quantity: Number(qty), unit: effectiveUnit, note: note || null,
       });
-      toast.success("Stock moved.");
+      toast.success(t("Stock moved."));
       onDone();
     } catch (e) {
       toast.error(e.message);
@@ -357,37 +375,38 @@ const TransferDialog = ({ menu, onClose, onDone, defaultOutlet }) => {
   };
 
   return (
-    <Modal open title="Move stock between outlets" onClose={onClose}
-      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={busy} disabled={!fromId || !toId || fromId === toId || !variantId || !(Number(qty) > 0)} onClick={submit}>Move stock</Button></>}>
+    <Modal open title={t("Move stock between outlets")} onClose={onClose}
+      footer={<><Button variant="secondary" onClick={onClose}>{t("Cancel")}</Button><Button loading={busy} disabled={!fromId || !toId || fromId === toId || !variantId || !(Number(qty) > 0)} onClick={submit}>{t("Move stock")}</Button></>}>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="From">
+        <Field label={t("From")}>
           <Select value={fromId} onChange={(e) => setFromId(e.target.value)}>
-            <option value="">Choose</option>
+            <option value="">{t("Choose")}</option>
             {mine.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
           </Select>
         </Field>
-        <Field label="To">
+        <Field label={t("To")}>
           <Select value={toId} onChange={(e) => setToId(e.target.value)}>
-            <option value="">Choose</option>
+            <option value="">{t("Choose")}</option>
             {outlets.filter((o) => String(o.id) !== String(fromId)).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
           </Select>
         </Field>
       </div>
       <VariantPicker menu={menu} value={variantId} onChange={setVariantId} />
       {v && <UnitFields variant={v} unit={effectiveUnit} setUnit={setUnit} qty={qty} setQty={setQty} />}
-      <Field label="Note (optional)"><Input value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+      <Field label={t("Note (optional)")}><Input value={note} onChange={(e) => setNote(e.target.value)} /></Field>
     </Modal>
   );
 };
 
 const KINDS = [
-  { value: "BREAKAGE", text: "Breakage", hint: "Removes this quantity from stock." },
-  { value: "WASTE", text: "Waste or expiry", hint: "Removes this quantity from stock." },
-  { value: "RETURN", text: "Return to stock", hint: "Adds this quantity back." },
-  { value: "CORRECTION", text: "Count correction", hint: "Enter the number you counted. Stock is set to it." },
+  { value: "BREAKAGE", text: t_("Breakage"), hint: t_("Removes this quantity from stock.") },
+  { value: "WASTE", text: t_("Waste or expiry"), hint: t_("Removes this quantity from stock.") },
+  { value: "RETURN", text: t_("Return to stock"), hint: t_("Adds this quantity back.") },
+  { value: "CORRECTION", text: t_("Count correction"), hint: t_("Enter the number you counted. Stock is set to it.") },
 ];
 
 const AdjustDialog = ({ menu, onClose, onDone, defaultOutlet }) => {
+  const { t } = useTranslation();
   const outlets = useOutletList();
   const [outletId, setOutletId] = useState(defaultOutlet || "");
   useSingleOutlet(outlets, outletId, setOutletId);
@@ -404,7 +423,7 @@ const AdjustDialog = ({ menu, onClose, onDone, defaultOutlet }) => {
     setBusy(true);
     try {
       await api.post("/api/stock/adjust", { outletId: Number(outletId), variantId, type, quantity: Number(qty), unit: effectiveUnit, reason });
-      toast.success("Recorded.");
+      toast.success(t("Recorded."));
       onDone();
     } catch (e) {
       toast.error(e.message);
@@ -414,22 +433,22 @@ const AdjustDialog = ({ menu, onClose, onDone, defaultOutlet }) => {
   };
 
   return (
-    <Modal open title="Breakage, waste, returns or count" onClose={onClose}
-      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={busy} disabled={!outletId || !variantId || qty === "" || !reason.trim()} onClick={submit}>Save</Button></>}>
-      <Field label="Outlet">
+    <Modal open title={t("Breakage, waste, returns or count")} onClose={onClose}
+      footer={<><Button variant="secondary" onClick={onClose}>{t("Cancel")}</Button><Button loading={busy} disabled={!outletId || !variantId || qty === "" || !reason.trim()} onClick={submit}>{t("Save")}</Button></>}>
+      <Field label={t("Outlet")}>
         <Select value={outletId} onChange={(e) => setOutletId(e.target.value)}>
-          <option value="">Choose an outlet</option>
+          <option value="">{t("Choose an outlet")}</option>
           {outlets.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
         </Select>
       </Field>
-      <Field label="What happened?" hint={KINDS.find((k) => k.value === type).hint}>
+      <Field label={t("What happened?")} hint={t(KINDS.find((k) => k.value === type).hint)}>
         <Select value={type} onChange={(e) => setType(e.target.value)}>
-          {KINDS.map((k) => <option key={k.value} value={k.value}>{k.text}</option>)}
+          {KINDS.map((k) => <option key={k.value} value={k.value}>{t(k.text)}</option>)}
         </Select>
       </Field>
       <VariantPicker menu={menu} value={variantId} onChange={setVariantId} />
-      {v && <UnitFields variant={v} unit={effectiveUnit} setUnit={setUnit} qty={qty} setQty={setQty} qtyLabel={type === "CORRECTION" ? "Number counted" : "How many?"} />}
-      <Field label="Reason (required)"><Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="For example: crate dropped while unloading" /></Field>
+      {v && <UnitFields variant={v} unit={effectiveUnit} setUnit={setUnit} qty={qty} setQty={setQty} qtyLabel={type === "CORRECTION" ? t("Number counted") : t("How many?")} />}
+      <Field label={t("Reason (required)")}><Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("For example: crate dropped while unloading")} /></Field>
     </Modal>
   );
 };

@@ -4,8 +4,12 @@ import { Eye, EyeOff, ChevronLeft } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext";
 import { API_ENDPOINTS } from "../../config/api";
+import { useTranslation } from "react-i18next";
+import { currentLanguage } from "../../i18n";
+import LanguageSwitcher from "../../components/LanguageSwitcher";
 
 const Login = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { login } = useAuth();
   const [formData, setFormData] = useState({
@@ -30,12 +34,12 @@ const Login = () => {
     try {
       const response = await fetch(API_ENDPOINTS.LOGIN, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Accept-Language": currentLanguage() },
         body: JSON.stringify({ email: formData.email, password: formData.password }),
       });
 
       if (!response.ok) {
-        let message = "Login failed. Please try again.";
+        let message = t("Login failed. Please try again.");
         try {
           const data = await response.json();
           message = data.message || message;
@@ -48,11 +52,11 @@ const Login = () => {
 
       const result = await response.json();
       const me = await login(result.access_token, result.refresh_token);
-      toast.success(`Welcome back, ${me.firstName || me.fullName}!`);
+      toast.success(t("Welcome back, {{name}}!", { name: me.firstName || me.fullName }));
       // Always start on the home screen for this role (dashboard, or Take order for a waiter).
       navigate("/app", { replace: true });
     } catch (error) {
-      toast.error(error.message || "Network error. Please try again.");
+      toast.error(error.message || t("Network error. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -71,7 +75,7 @@ const Login = () => {
         </div>
         <div className="hidden lg:block">
           <p className="text-xs text-center text-gray-400">
-            Powered by{" "}
+            {t("Powered by")}{" "}
             <span className="font-medium text-gray-500">SALES Team</span>
           </p>
         </div>
@@ -81,15 +85,16 @@ const Login = () => {
       <div className="w-full lg:w-[40%] flex items-center justify-center p-6 lg:p-4 xs:items-start xs:pt-12">
         <div className="w-full">
           {/* Back Button */}
-          <div className="mb-[60px]">
+          <div className="mb-[60px] flex items-center justify-between">
             <button
               onClick={() => navigate("/")}
               type="button"
               className="flex items-center text-gray-600 hover:text-gray-900 transition-colors"
             >
               <ChevronLeft className="h-5 w-5 mr-2" />
-              Back
+              {t("Back")}
             </button>
+            <LanguageSwitcher />
           </div>
           <div className="border-0 rounded-2xl p-4 pt-[0px]  xs:w-full xs:bg-white xs:shadow-md xs:border xs:border-gray-100">
             <div className="text-center flex flex-col justify-start mb-6 sm:mb-8 xs:mb-4">
@@ -101,10 +106,10 @@ const Login = () => {
                 /> */}
               </div>
               <h2 className="text-2xl sm:text-[30px] lg:mb-[14px] font-bold text-gray-900 mb-1 sm:mb-[3px] inline-flex xs:text-xl">
-                Welcome 👋
+                {t("Welcome")} 👋
               </h2>
               <p className="text-[#A2A1A8] text-sm sm:text-[16px] inline-flex xs:text-sm xs:mt-1">
-                Please login here
+                {t("Please sign in here")}
               </p>
             </div>
 
@@ -117,7 +122,7 @@ const Login = () => {
                   htmlFor="email"
                   className="text-[16px] xs:text-[14px] text-gray-700 "
                 >
-                  Email Address
+                  {t("Email address")}
                 </label>
                 <input
                   id="email"
@@ -126,7 +131,7 @@ const Login = () => {
                   value={formData.email}
                   onChange={handleInputChange}
                   className="appearance-none relative block w-full px-4 py-3 xs:py-3 xs:text-[15px] border border-gray-200 placeholder-gray-400 text-gray-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF6F00] focus:border-transparent transition-all duration-200 ease-in-out xs:shadow-sm"
-                  placeholder="Enter your email"
+                  placeholder={t("Enter your email")}
                   required
                   autoComplete="username"
                 />
@@ -138,13 +143,13 @@ const Login = () => {
                     htmlFor="password"
                     className="text-[16px] xs:text-[14px] text-gray-700 "
                   >
-                    Password
+                    {t("Password")}
                   </label>
                   <Link
                     to="/auth/forgot-password"
                     className="text-sm text-[#FF6F00] hover:underline xs:text-xs"
                   >
-                    Forgot password?
+                    {t("Forgot password?")}
                   </Link>
                 </div>
                 <div className="relative xs:mt-1">
@@ -155,7 +160,7 @@ const Login = () => {
                     value={formData.password}
                     onChange={handleInputChange}
                     className="appearance-none relative block w-full px-4 py-3 xs:py-3 xs:text-[15px] border border-gray-200 placeholder-gray-400 text-gray-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF6F00] focus:border-transparent transition-all duration-200 ease-in-out xs:shadow-sm"
-                    placeholder="Enter your password"
+                    placeholder={t("Enter your password")}
                     required
                     autoComplete="current-password"
                   />
@@ -168,7 +173,7 @@ const Login = () => {
                       setShowPassword(!showPassword);
                     }}
                     aria-label={
-                      showPassword ? "Hide password" : "Show password"
+                      showPassword ? t("Hide password") : t("Show password")
                     }
                   >
                     {showPassword ? (
@@ -209,7 +214,7 @@ const Login = () => {
                     </svg>
                   </>
                 ) : (
-                  "Sign In"
+                  t("Sign in")
                 )}
               </button>
 

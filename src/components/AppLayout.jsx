@@ -23,33 +23,37 @@ import {
   Receipt,
   ChevronDown,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
+import { t_ } from "../i18n";
+import { label } from "../lib/format";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 const expandedWidth = 300;
 const collapsedWidth = 80;
 
 const businessNav = [
-  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, permission: "dashboard:view" },
-  { name: "Take order", href: "/take-order", icon: ShoppingCart, permission: "order:create" },
-  { name: "Orders", href: "/orders", icon: ClipboardList, any: ["order:create", "order:view-all"] },
-  { name: "Stock", href: "/stock", icon: Boxes, permission: "stock:view" },
-  { name: "Menu", href: "/menu", icon: UtensilsCrossed, permission: "menu:view" },
-  { name: "Customers", href: "/customers", icon: Contact, permission: "customer:view" },
-  { name: "Debts", href: "/debts", icon: Wallet, permission: "debt:view" },
-  { name: "Expenses", href: "/expenses", icon: Receipt, permission: "expense:manage" },
-  { name: "Reports", href: "/reports", icon: FileBarChart, permission: "report:view" },
-  { name: "Restaurants & bars", href: "/outlets", icon: Store, permission: "outlet:manage" },
-  { name: "Team", href: "/team", icon: UserCog, permission: "staff:manage" },
-  { name: "Audit trail", href: "/audit", icon: ShieldCheck, permission: "audit:view" },
-  { name: "Settings", href: "/settings", icon: Settings, permission: "settings:manage" },
-  { name: "My profile", href: "/profile", icon: UserCircle },
+  { name: t_("Dashboard"), href: "/dashboard", icon: LayoutDashboard, permission: "dashboard:view" },
+  { name: t_("Take order"), href: "/take-order", icon: ShoppingCart, permission: "order:create" },
+  { name: t_("Orders"), href: "/orders", icon: ClipboardList, any: ["order:create", "order:view-all"] },
+  { name: t_("Stock"), href: "/stock", icon: Boxes, permission: "stock:view" },
+  { name: t_("Menu"), href: "/menu", icon: UtensilsCrossed, permission: "menu:view" },
+  { name: t_("Customers"), href: "/customers", icon: Contact, permission: "customer:view" },
+  { name: t_("Debts"), href: "/debts", icon: Wallet, permission: "debt:view" },
+  { name: t_("Expenses"), href: "/expenses", icon: Receipt, permission: "expense:manage" },
+  { name: t_("Reports"), href: "/reports", icon: FileBarChart, permission: "report:view" },
+  { name: t_("Restaurants & bars"), href: "/outlets", icon: Store, permission: "outlet:manage" },
+  { name: t_("Team"), href: "/team", icon: UserCog, permission: "staff:manage" },
+  { name: t_("Audit trail"), href: "/audit", icon: ShieldCheck, permission: "audit:view" },
+  { name: t_("Settings"), href: "/settings", icon: Settings, permission: "settings:manage" },
+  { name: t_("My profile"), href: "/profile", icon: UserCircle },
 ];
 
 const platformNav = [
-  { name: "Console", href: "/platform", icon: LayoutDashboard, end: true },
-  { name: "Restaurants", href: "/platform/restaurants", icon: Building2 },
-  { name: "Add restaurant", href: "/platform/onboard", icon: PlusCircle },
-  { name: "My profile", href: "/profile", icon: UserCircle },
+  { name: t_("Console"), href: "/platform", icon: LayoutDashboard, end: true },
+  { name: t_("Restaurants"), href: "/platform/restaurants", icon: Building2 },
+  { name: t_("Add restaurant"), href: "/platform/onboard", icon: PlusCircle },
+  { name: t_("My profile"), href: "/profile", icon: UserCircle },
 ];
 
 /** True while the screen matches a CSS media query, and updates when the window is resized or turned. */
@@ -91,6 +95,7 @@ const useSignOut = () => {
 
 /** The navigation list. In the drawer it also shows who is signed in and a Sign out button that is always on screen. */
 const SideNav = ({ isCollapsed = false, drawer = false, onNavigate, onClose }) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const items = useNavItems();
   const signOut = useSignOut();
@@ -104,7 +109,7 @@ const SideNav = ({ isCollapsed = false, drawer = false, onNavigate, onClose }) =
       {drawer ? (
         <div className="flex items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3 border-b border-gray-100">
           <img src="/logo-label.png" alt="SALES" className="h-9" />
-          <button onClick={onClose} className="p-2 rounded-full text-gray-500 hover:bg-gray-100" aria-label="Close menu">
+          <button onClick={onClose} className="p-2 rounded-full text-gray-500 hover:bg-gray-100" aria-label={t("Close menu")}>
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -124,7 +129,7 @@ const SideNav = ({ isCollapsed = false, drawer = false, onNavigate, onClose }) =
               to={item.href}
               end={item.end}
               onClick={() => onNavigate && onNavigate()}
-              title={isCollapsed ? item.name : undefined}
+              title={isCollapsed ? t(item.name) : undefined}
               className={({ isActive }) =>
                 `flex items-center text-[15px] transition-all duration-200 ${drawer ? "h-12" : "h-[44px]"} ${
                   isCollapsed ? "justify-center rounded-lg" : "px-4 rounded-r-[10px]"
@@ -136,7 +141,7 @@ const SideNav = ({ isCollapsed = false, drawer = false, onNavigate, onClose }) =
               }
             >
               <item.icon className={`h-5 w-5 flex-shrink-0 ${isCollapsed ? "" : "mr-3"}`} />
-              {!isCollapsed && <span className="truncate">{item.name}</span>}
+              {!isCollapsed && <span className="truncate">{t(item.name)}</span>}
             </NavLink>
           ))}
         </div>
@@ -150,7 +155,7 @@ const SideNav = ({ isCollapsed = false, drawer = false, onNavigate, onClose }) =
             </div>
             <div className="min-w-0">
               <p className="text-sm font-medium text-gray-900 truncate">{user.fullName}</p>
-              <p className="text-xs text-[#A2A1A8] truncate">{user.role.toLowerCase().replace(/_/g, " ")}</p>
+              <p className="text-xs text-[#A2A1A8] truncate">{label(user.role)}</p>
             </div>
           </div>
         )}
@@ -159,10 +164,10 @@ const SideNav = ({ isCollapsed = false, drawer = false, onNavigate, onClose }) =
           className={`flex items-center w-full h-12 text-[16px] text-gray-700 rounded-[10px] hover:bg-gray-50 transition-colors ${
             isCollapsed ? "justify-center px-2" : "px-4"
           } ${drawer ? "border border-gray-200" : ""}`}
-          title="Sign out"
+          title={t("Sign out")}
         >
           <LogOut className={`h-5 w-5 ${isCollapsed ? "" : "mr-3"}`} />
-          {!isCollapsed && "Sign out"}
+          {!isCollapsed && t("Sign out")}
         </button>
       </div>
     </div>
@@ -171,6 +176,7 @@ const SideNav = ({ isCollapsed = false, drawer = false, onNavigate, onClose }) =
 
 /** The round avatar at the top right. It opens a small menu, so Sign out is one tap away on every screen. */
 const UserMenu = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const signOut = useSignOut();
@@ -197,7 +203,7 @@ const UserMenu = () => {
       <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-2 rounded-full p-0.5 hover:bg-gray-50" aria-haspopup="menu" aria-expanded={open}>
         <div className="text-right hidden sm:block">
           <p className="text-sm font-medium text-gray-900 leading-tight">{user.fullName}</p>
-          <p className="text-xs text-[#A2A1A8] leading-tight">{user.role.toLowerCase().replace(/_/g, " ")}</p>
+          <p className="text-xs text-[#A2A1A8] leading-tight">{label(user.role)}</p>
         </div>
         <div className="h-10 w-10 rounded-full bg-[rgba(255,111,0,0.1)] text-[#FF6F00] font-semibold flex items-center justify-center">{initialsOf(user)}</div>
         <ChevronDown className="h-4 w-4 text-gray-400 hidden sm:block" />
@@ -216,10 +222,10 @@ const UserMenu = () => {
             }}
             className="flex w-full items-center gap-3 rounded-[8px] px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
           >
-            <UserCircle className="h-4 w-4" /> My profile
+            <UserCircle className="h-4 w-4" /> {t("My profile")}
           </button>
           <button role="menuitem" onClick={signOut} className="flex w-full items-center gap-3 rounded-[8px] px-3 py-2.5 text-sm text-red-600 hover:bg-red-50">
-            <LogOut className="h-4 w-4" /> Sign out
+            <LogOut className="h-4 w-4" /> {t("Sign out")}
           </button>
         </div>
       )}
@@ -228,26 +234,29 @@ const UserMenu = () => {
 };
 
 const TopBar = ({ onMenu, showMenuButton }) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   return (
     <header className="flex items-center gap-3 border-b border-gray-100 bg-white px-3 sm:px-6 py-2.5 min-h-[60px] sm:min-h-[72px] pt-[max(0.625rem,env(safe-area-inset-top))]">
       {showMenuButton && (
-        <button onClick={onMenu} className="p-2.5 -ml-1 rounded-full border border-gray-200 text-gray-700 hover:bg-gray-50" aria-label="Open menu">
+        <button onClick={onMenu} className="p-2.5 -ml-1 rounded-full border border-gray-200 text-gray-700 hover:bg-gray-50" aria-label={t("Open menu")}>
           <Menu className="h-5 w-5" />
         </button>
       )}
       <div className={`min-w-0 flex-1 ${showMenuButton ? "" : "lg:pl-12"}`}>
         <p className="text-[16px] sm:text-[18px] font-bold text-gray-900 leading-tight truncate">{user.businessName}</p>
         <p className="text-[#A2A1A8] text-xs sm:text-sm truncate">
-          {user.role === "SUPER_ADMIN" ? "Platform console" : user.outlets?.map((o) => o.name).join(" · ") || "No outlet assigned"}
+          {user.role === "SUPER_ADMIN" ? t("Platform console") : user.outlets?.map((o) => o.name).join(" · ") || t("No outlet assigned")}
         </p>
       </div>
+      <LanguageSwitcher />
       <UserMenu />
     </header>
   );
 };
 
 const AppLayout = ({ children }) => {
+  const { t } = useTranslation();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -291,7 +300,7 @@ const AppLayout = ({ children }) => {
           className={`fixed top-[18px] z-30 p-2 ${
             pinned ? "bg-[#FF6F00]/10 hover:bg-[#FF6F00]/20 shadow-sm rounded-full" : "bg-white shadow-md border border-gray-200 rounded-full hover:bg-gray-50"
           }`}
-          aria-label="Toggle menu"
+          aria-label={t("Toggle menu")}
         >
           {pinned ? <X className="w-5 h-5 text-[#FF6F00]" /> : <Menu className="w-5 h-5 text-gray-700" />}
         </motion.button>

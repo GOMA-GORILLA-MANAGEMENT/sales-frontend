@@ -1,10 +1,13 @@
 import { API_BASE_URL } from "../config/api";
+import i18n, { currentLanguage } from "../i18n";
 
 export class ApiError extends Error {
-  constructor(message, status, fields) {
+  /** `code` names the kind of error (e.g. "order.creditLimit") so screens can react without reading the text. */
+  constructor(message, status, fields, code) {
     super(message);
     this.status = status;
     this.fields = fields;
+    this.code = code;
   }
 }
 
@@ -30,7 +33,7 @@ async function refreshAccessToken() {
   if (!refreshing) {
     refreshing = fetch(`${API_BASE_URL}/api/auth/refresh-token`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${tokens.refresh}` },
+      headers: { Authorization: `Bearer ${tokens.refresh}`, "Accept-Language": currentLanguage() },
     })
       .then(async (res) => {
         if (!res.ok) return false;
@@ -56,7 +59,8 @@ function toQuery(params) {
 }
 
 async function send(method, path, { params, body, blob } = {}, retried = false) {
-  const headers = { Accept: "application/json" };
+  // The server answers error messages in the language chosen in the app.
+  const headers = { Accept: "application/json", "Accept-Language": currentLanguage() };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (tokens.access) headers.Authorization = `Bearer ${tokens.access}`;
 
@@ -68,27 +72,29 @@ async function send(method, path, { params, body, blob } = {}, retried = false) 
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError("Cannot reach the server. Check your connection.", 0);
+    throw new ApiError(i18n.t("Cannot reach the server. Check your connection."), 0);
   }
 
   if (res.status === 401 && !retried && tokens.access) {
     if (await refreshAccessToken()) return send(method, path, { params, body, blob }, true);
     clearSession();
     window.location.assign("/auth/login");
-    throw new ApiError("Your session has ended. Please sign in again.", 401);
+    throw new ApiError(i18n.t("Your session has ended. Please sign in again."), 401);
   }
 
   if (!res.ok) {
-    let message = "Something went wrong. Please try again.";
+    let message = i18n.t("Something went wrong. Please try again.");
     let fields;
+    let code;
     try {
       const data = await res.json();
       message = data.message || message;
       fields = data.fields;
+      code = data.code;
     } catch {
       /* no body */
     }
-    throw new ApiError(message, res.status, fields);
+    throw new ApiError(message, res.status, fields, code);
   }
   if (blob) return res.blob();
   if (res.status === 204) return null;

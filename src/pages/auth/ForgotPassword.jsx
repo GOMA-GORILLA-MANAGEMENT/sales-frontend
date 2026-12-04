@@ -3,8 +3,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, ChevronLeft } from "lucide-react";
 import toast from "react-hot-toast";
 import { API_BASE_URL } from "../../config/api";
+import { useTranslation } from "react-i18next";
+import { currentLanguage } from "../../i18n";
+import LanguageSwitcher from "../../components/LanguageSwitcher";
 
 const ForgotPassword = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -15,7 +19,7 @@ const ForgotPassword = () => {
 
     // Basic email validation
     if (!email || !email.includes("@")) {
-      toast.error("Please enter a valid email address");
+      toast.error(t("Please enter a valid email address"));
       setLoading(false);
       return;
     }
@@ -30,6 +34,7 @@ const ForgotPassword = () => {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            "Accept-Language": currentLanguage(),
           },
           body: JSON.stringify({ email }),
         }
@@ -48,6 +53,7 @@ const ForgotPassword = () => {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
+            "Accept-Language": currentLanguage(),
             },
             body: JSON.stringify({ email }),
           }
@@ -61,10 +67,10 @@ const ForgotPassword = () => {
       }
 
       if (response.ok) {
-        toast.success("If this email has an account, a reset link is on its way.");
+        toast.success(t("If this email has an account, a reset link is on its way."));
         navigate("/auth/login");
       } else {
-        let message = "Could not send the reset link. Please try again.";
+        let message = t("Could not send the reset link. Please try again.");
         try {
           const data = await response.json();
           message = data.message || message;
@@ -75,9 +81,7 @@ const ForgotPassword = () => {
       }
     } catch (error) {
       console.error("Network error details:", error);
-      toast.error(
-        `Network error: ${error.message}. Please check your connection and try again.`
-      );
+      toast.error(t("Network error. Please check your connection and try again."));
     } finally {
       setLoading(false);
     }
@@ -97,7 +101,7 @@ const ForgotPassword = () => {
         </div>
         <div className="hidden lg:block">
           <p className="text-xs text-center text-gray-400">
-            Powered by{" "}
+            {t("Powered by")}{" "}
             <span className="font-medium text-gray-500">SALES Team</span>
           </p>
         </div>
@@ -107,31 +111,30 @@ const ForgotPassword = () => {
       <div className="w-[40%] xs:w-full flex items-center justify-center p-4">
         <div className="w-full max-w-md space-y-8">
           {/* Back Button */}
-          <div>
+          <div className="flex items-center justify-between">
             <button
               onClick={() => navigate(-1)}
               className="flex items-center text-gray-600 hover:text-gray-900 transition-colors"
             >
               <ChevronLeft className="h-5 w-5 mr-2" />
-              Back
+              {t("Back")}
             </button>
+            <LanguageSwitcher />
           </div>
           <div className="border-0 rounded-2xl p-4 pt-[40px]  xs:w-full xs:bg-white xs:shadow-md xs:border xs:border-gray-100">
             {/* Header */}
             <div>
               <h2 className="text-2xl font-bold text-gray-900">
-                Forgot Password
+                {t("Forgot password")}
               </h2>
               <p className="mt-2 text-[#A2A1A8]">
-                Enter your registered email address; we'll send reset
-                instructions.
+                {t("Enter your registered email address; we'll send reset instructions.")}
               </p>
               {/* Temporary notice for email service issues */}
               <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                 <p className="text-sm text-yellow-800">
-                  <span className="font-medium">Notice:</span> If you experience
-                  issues receiving the reset email, please contact support
-                  directly for assistance.
+                  <span className="font-medium">{t("Notice:")}</span>{" "}
+                  {t("If you experience issues receiving the reset email, please contact support directly for assistance.")}
                 </p>
               </div>
             </div>
@@ -140,7 +143,7 @@ const ForgotPassword = () => {
             <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
               <div className="space-y-2">
                 <label htmlFor="email" className="text-[16px] text-gray-700">
-                  Email Address
+                  {t("Email address")}
                 </label>
                 <input
                   id="email"
@@ -149,7 +152,7 @@ const ForgotPassword = () => {
                   required
                   autoComplete="email"
                   className="appearance-none relative block w-full px-3 py-3 border border-gray-200 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF6F00] focus:border-transparent sm:text-sm"
-                  placeholder="Enter your email"
+                  placeholder={t("Enter your email")}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
@@ -161,7 +164,7 @@ const ForgotPassword = () => {
                   className="w-full h-[56px] bg-[#FF6F00] hover:bg-[#E65C00] text-white font-medium rounded-[10px] text-[16px] transition-colors duration-200"
                   disabled={loading}
                 >
-                  {loading ? "Sending..." : "Send Reset Instructions"}
+                  {loading ? t("Sending...") : t("Send reset instructions")}
                 </button>
               </div>
             </form>

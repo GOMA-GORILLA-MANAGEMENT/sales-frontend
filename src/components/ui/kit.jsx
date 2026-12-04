@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { X, Loader2, ChevronDown, Check } from "lucide-react";
 import { Listbox, ListboxButton, ListboxOptions, ListboxOption } from "@headlessui/react";
+import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/utils";
 
 /* Small building blocks that follow the look of the rest of the app:
@@ -81,6 +82,7 @@ const flattenOptions = (children) =>
  * and opens above the field when there is no room below.
  */
 export const Select = ({ className, children, value, onChange, disabled }) => {
+  const { t } = useTranslation();
   const options = flattenOptions(children).map((o) => ({
     value: String(o.props.value ?? (typeof o.props.children === "string" ? o.props.children : "")),
     label: o.props.children,
@@ -96,7 +98,7 @@ export const Select = ({ className, children, value, onChange, disabled }) => {
       <ListboxButton
         className={cn(inputBase, "flex items-center justify-between gap-2 bg-white text-left data-[disabled]:opacity-60", className)}
       >
-        <span className={cn("truncate", placeholder && "text-gray-500")}>{shown ? shown.label : "Select"}</span>
+        <span className={cn("truncate", placeholder && "text-gray-500")}>{shown ? shown.label : t("Select")}</span>
         <ChevronDown className="h-4 w-4 flex-shrink-0 text-gray-500" />
       </ListboxButton>
       <ListboxOptions
@@ -231,19 +233,22 @@ export const Empty = ({ title, hint, action }) => (
   </div>
 );
 
-export const ErrorNote = ({ error, onRetry }) =>
-  error ? (
+export const ErrorNote = ({ error, onRetry }) => {
+  const { t } = useTranslation();
+  return error ? (
     <div className="rounded-[10px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-center justify-between gap-3">
       <span>{error}</span>
       {onRetry && (
         <button onClick={onRetry} className="underline">
-          Try again
+          {t("Try again")}
         </button>
       )}
     </div>
   ) : null;
+};
 
 export const Modal = ({ open, title, onClose, children, footer, wide }) => {
+  const { t } = useTranslation();
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -269,7 +274,7 @@ export const Modal = ({ open, title, onClose, children, footer, wide }) => {
       >
         <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-gray-100">
           <h3 className="text-base sm:text-lg font-semibold text-gray-900 truncate">{title}</h3>
-          <button onClick={onClose} className="p-2 rounded-full text-gray-500 hover:bg-gray-100 flex-shrink-0" aria-label="Close">
+          <button onClick={onClose} className="p-2 rounded-full text-gray-500 hover:bg-gray-100 flex-shrink-0" aria-label={t("Close")}>
             <X className="h-5 w-5" />
           </button>
         </div>
