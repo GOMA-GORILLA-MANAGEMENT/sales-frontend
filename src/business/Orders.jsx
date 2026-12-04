@@ -257,7 +257,8 @@ const DeliverModal = ({ order, can, onClose, onDone }) => {
       onDone();
     } catch (e) {
       setProblem(e.message);
-      if (e.code === "order.creditLimit") setNeedOverride(true);
+      // order.creditLimit.giveReason or order.creditLimit.needOwner
+      if (e.code?.startsWith("order.creditLimit")) setNeedOverride(true);
     } finally {
       setBusy(false);
     }
